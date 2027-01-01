@@ -3,7 +3,7 @@
 **Option B: Security Guardrails ? Role-Aware Pre-Action Guardrails for AI Coding & Operations Agents**
 
 Author: **Soumitra Ashish Kulkarni** (ID No: `2024A8PS0654G`)  
-Report: [`SOP_Report.html`](./SOP_Report.html) (self-contained HTML with click-to-expand figures and IEEE references)
+Report: [`SOP_Report.html`](./SOP_Report.html) (interactive HTML with click-to-expand figures) | [`SOP_Report.pdf`](./SOP_Report.pdf) (printable PDF)
 
 ---
 
