@@ -1,4 +1,4 @@
-.env
+﻿.env
 
 # Copyrighted papers & articles (do NOT commit)
 AgentGuard.pdf
@@ -8,3 +8,7 @@ WebGuard.pdf
 GoH Multi-Turn Attacks.pdf
 GoH Subconcept Probing.pdf
 PROCTOR_Article.md
+
+__pycache__/
+*.pyc
+.DS_Store
