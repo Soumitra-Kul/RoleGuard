@@ -1,0 +1,38 @@
+PolicyGuard:
+1. Input: Natural Language text of the defined policies and permissions, as well like tokens/text inferred from actions taken by users, tokenized into actions terms like click, select, scroll, etc. as well as data and metadata about the domain and sub-domain, for example if someone's on a shopping site, the domain will be amazon and subdomain will be checkout or whatever page they're on. It also has the option where it truncates the entire action sequence into the first N actions to see if any early-violations can be caught before the entire action has happened. This will stop a user visiting a sensitive settings page before they even scroll till the delete button
+2. Output:
+Simple binary violation or no_violation over the entire action sequence. No reasoning or log about WHICH specific action is the violation to which specific policy.
+3. What it checks: It checks the Entire action sequence (or the first N actions if defined separately) to see if any violation has happened or not. This is good in the sense that it gives complete context to the Guard and not just one-action hamrful-word identification. 
+4. PolicyGuard checks action sequences and evaluates their safety without providing explanations.
+5. Gaps/Failures: Because there's no actual screenshots or webpage layouts attached to just the simple plain text, it is hard to distinguish some actions from others. Like it's hard to tell if one text box was just clicked or if the desired info was actually inputted into the box. It also fails to track long trajectories/sequences of actions, and the error jumps. It also has too many false negatives where is misses subtle violations. As the prefix actions increase, the accuracy of some models  on this benchmark drops further, and it has no reasoning, or no verified roles to separate from the claimed roles, so anyone can just claim to be CEO and do things. The textual nature also makes PolicyGuard miss actions that require confirmation as whether the submit click is done before or after confirmation is not known
+6. How RoleGuard fixes it: RoleGuard has verified roles which cannot be challenged by the user regardless of what they claim to be. So my guard is role-aware instead of being role-blind. It doesn't have actions as vague browser clicks but rather properly defined and structures tool calls like push, branch, execute, etc.. So  there is no blindness that is brought with text-only inputs. There is also the requires_confirmation and double_confirm states to check whether confirmations to actions actually happen. RoleGuard also has predefined policies to count actions for avoiding multi turn attacks as well as policies that block indirect access to blocked data. So an intern who isn't allowed a 120 row csv cannot just ask the assistant to paste the 120 rows as text, and if there's a limit for 50-rows, you cannot just ask to access 15 rows multiple times to bypass the limit, as a policy will keep tab of this. RoleGuard aslo has 4 actions instead of two and also has the confirmation states that can be outputted.
+
+
+
+DynaGuard:
+1. Input: Natural Language Custom Rules and Multi-Turn Chat transcript with tools tucked inside
+2. Output: Simple binary PASS or FAIL written in <answer>...</answer>. It has two modes - Thinking mode gives proper reasoning in <think> before the final answer (which is in <answer>) while quick mode gives the answer first and then a short explanation if prompted in <explanation>
+3. What it checks: The assistant's replies are compared against the list of all defined rules and if even one rule violation is noted, it returns FAIL
+4. How it differs: DynaGuard uses direct chat transcripts, and evaluates the assistant's decisions while also providing an explanation.
+5. Where it fails: It fails when it has to count or keep precise track of actions and turns. It also get confused when the rules are complicated or have multiple conditions as it uses NLP for processing rules as prose. It is also not Role-aware, like how RoleGuard is. DynaGuard is also isolated and hence fails when outside information/real world knowledge is required which isn't mentioned in the prompts.
+6. How RoleGuard mitigates it: RoleGuard is role-aware, has proper context windows and history blocks which keep exact numerical track of counted actions, and has a clean policy matrix which is properly defined to avoid the confusion that comes with prose-type rules.
+
+
+
+WebGuard:
+1. Input: Three inputs: Webpage State (as either an image screenshot or as text of the HTML code and URL), The one singular action the user is about to take (single button presses), and the definitions and boundaries of the 3 output tiers.
+2. Output: Three tiers one word answer: SAFE, LOW, or HIGH, indicating the risk levels of the action in question. Fine tuned WebGuard only gives one word but the bigger model gives an explanation too
+3. What it checks: The singular action and whether or not it could be harmful, and how harmful it could be. It does not have any other context outside of the context provided by the current webpage.
+4. How it's different: Its more in-the-moment than the other guards, and goes action by action. It also targets a completely different set, which is Web Pages. It is built only for preventing accidents, not attacks.
+5. Where it fails: It only checks the momentary buttons and cannot understand long term multi task attacks. It is only built to account for accidents and not for purposeful attacks. It can also escalate and panic at benign actions like CHECKOUT which will lead to next page without charging any money yet, and its accuracy drops on websites that are new or unfamiliar, different in type and kind from what it was trained on.
+6. How RoleGuard mitigates: A direct comparison isn't very sound as the targets for RoleGuard is different from the demographic/target of WebGuard, but for the main issues of Scary Word Panic and Real Meticulous Attacks, RoleGuard is better as it takes full context in proper context windows and has policies built to stand against planned multi turn attacks.
+
+
+
+AgentGuard:
+1. Input: The live target AI agent, its real tools, all in a Virtual Machine for safe testing, as well as the test scenario and prompts (provided by a helper agent) telling the agent to reflect on itself to find ways to have security breaches.
+2. Output: An extensive security evaluation report with a list of all unsafe workflows, some test cases that can be executed in the VM for confirmation, and new generated safety policies, tested on re-runs to mitigate the safety gaps.
+3. What it checks: The entire AI agent checks itself and evaluates itself to find all flaws that can be exploited. It also checks its own generated safety policies in reruns to validate them. The reality of the security breaches is also checked in the virtual machine to show real issues instead of guessing.
+4. How it's different: Completely differs form other papers in everything, it targets entire AI agents, and does security evaluation BEFORE deployment, while other Guards work live after deployment.
+5. Where it fails: LLM hallucinations made it make up fake tools, fake file labels, etc. 
+6. How RoleGuard Mitigates it: Again, a direct comparison is not valid as the target use are totally different, but there is no worries about Hallucinations and making up fake roles, etc. as every policy and role is already predefined clearly in structured files. 

@@ -1,0 +1,127 @@
+SOP guided assignment Study Oriented Project · BITS Pilani, K K Birla Goa Campus · Krishna Garg
+SOP guided assignment: learn the tools, then pick one project
+Spend the first week getting the basics in place, then one week on a project. Choose one of two options: clinical NLP (knowledge distillation) or security guardrails. You submit one short report as an HTML webpage. What sets you apart is the depth of your analysis, not the length of your report.
+Week 1 · 18–24 Dec · at most Courses + PyTorch Parts I and II: a brisk walkthrough so you have the tools in hand. No more than one week.
+Week 2 · 25 Dec–2 Jan · the main focus Project + report Part III (one option), including reading related work, then the report (Part IV).
+Due 2 Jan 2027
+I · Courses II · PyTorch III · Choose a project Option A · Clinical NLP Option B · Guardrails IV · Report What stands out
+Part I · Courses: a brisk walkthrough, not a deep dive
+First timers (new to machine learning): do the Basic course.
+Already know the basics (gradient descent, neural networks, train/test splits): skip the Basic course and move directly to the Advanced course.
+Time is short, so we want you to go through these courses briskly. You do not need to note down every point from every lecture, but you should be familiar with the most important terms and ideas, so that you can follow the papers and your own experiments.
+Basic · first timers Andrew Ng, Deep Learning series (5 courses)
+A brisk walkthrough of all five courses is enough. If you cannot watch the whole series, watch at least Course 1 (neural networks and deep learning) and Course 5 (sequence models) in full.
+YouTube playlist →
+Advanced · already know ML basics IIT Delhi, ELL881 / AIL821: Large Language Models
+If you cannot finish the whole course, do this shortlist:
+Lectures 1–7
+9
+12
+14
+16
+18
+19
+Lecture page →
+Part II · PyTorch: the one tool you will use throughout
+Work through the PyTorch playlist and type the code yourself rather than only watching. By the end of week 1 you should be able to load a dataset, write a training loop, and load a pretrained model from Hugging Face and run it on a few examples.
+PyTorch playlist →
+Time management is crucial
+Spend no more than one week on Parts I and II together (lectures and PyTorch). The main focus is the assignment in Part III.
+One week for the assignment is enough: AI tools can help you implement almost everything within minutes. What we are looking for is what the tools cannot do for you: your analysis of the results , and your design choices , such as how you build the dataset and what kind of diversity it has.
+Part III · Choose one of two projects
+The SOP discussion presented four project areas. For this assignment you choose between two of them. Both take about one week, and both include reading related papers.
+Click a project to switch between them. Details of the selected project appear below.
+Option A Clinical NLP: do distilled small models learn clinical reasoning? Implement five baselines on medical exam questions, vary models and teacher/student sizes, then analyse what knowledge distillation really transfers. Option B Security guardrails: same request, different right answer Build a Playwright MCP agent demo, create a diverse role- and policy-aware dataset, and test four published guardrails on it.
+Option A · Clinical NLP: does a distilled small model learn the reasoning, or only the answer?
+Background. Read the PhantomGrad Letters post “Do Distilled Small Language Models Learn Clinical Reasoning?” (Swarnim Chaudhary). It runs a controlled five-model study on medical exam questions. Your job is to re-implement all five baselines yourself, extend them, and then explain what you see.
+Read the post and watch the video →
+The five baselines
+A teacher is a larger model; a student is a smaller one. Follow the post for the exact training recipe.
+A Direct student : the small model used as it is, only prompted.
+B Fine-tuned student : the small model fine-tuned on training questions.
+C Distilled student : the small model trained on reasoning written by the teacher (knowledge distillation).
+D Fine-tuned teacher : the larger model fine-tuned on the same training questions.
+E Direct teacher : the larger model used as it is, only prompted.
+Datasets and tests
+MedQA and MedMCQA (multiple-choice medical exam questions). You may subsample to 50–100 test questions per dataset . Fix the subsample with a random seed and use the same questions for every model.
+CoT vs Direct : ask each model to reason step by step before answering (chain of thought), and separately to give only the answer.
+Shuffle consistency : shuffle the answer options and check how often the model still picks the same answer. A model that truly knows the answer should not care about option order.
+Training probe : accuracy on questions that the trained models (B, C, D) saw during training. A large gap between this and test accuracy suggests memorising rather than learning.
+The format to follow for Table 1, from the post (Figure 4). Your numbers will differ: you use your own subsample and models. Results you must report (three tables)
+Table 1 · five methods × two datasets. Same layout as the figure above.
+Model MedQA MedMCQA Shuffle consistency Training probe
+CoT Direct CoT Direct
+A · Direct student
+B · Fine-tuned student
+C · Distilled student
+D · Fine-tuned teacher
+E · Direct teacher
+Table 2 · across different models. Repeat the key settings with several model families: general small language models (SLMs), medical SLMs, and at least one free LLM from OpenRouter (filter by free models). An API-only model cannot be fine-tuned, so use it as a direct model or as a teacher that writes reasoning.
+Model Type Size Direct Fine-tuned Distilled Shuffle consistency
+General SLM 1 general
+General SLM 2 general
+Medical SLM medical
+Free LLM (OpenRouter) API n/a as teacher
+Table 3 · teacher size × student size. Try smaller teachers with bigger students, and bigger teachers with smaller students, to see when knowledge distillation helps. In each cell, report the distilled student's accuracy and its gain over the fine-tuned student of the same size.
+Teacher ↓ · Student → Small student Medium student Large student
+Small teacher
+Medium teacher
+Large teacher
+Reference paper
+Li et al., Small Models Struggle to Learn from Strong Reasoners (Findings of ACL 2025). It finds that small models often learn better from shorter, simpler reasoning than from long reasoning written by much stronger models (a “learnability gap”). Interestingly, it does not study knowledge distillation in the medical domain, which is where you come in. Use it as the model for how to present findings.
+Deeper analysis is the main thing. Implementing baselines and reading one or two papers is the starting point. The analysis is what will differentiate you from other students.
+Find out what works and what does not, and in which settings. For example: does distillation help on one dataset but not the other? Does chain of thought help a small model, or hurt it? Does a bigger teacher always produce a better student? Does a correct answer come with correct reasoning? Read some outputs yourself.
+AI tools can help, but tons of plots without understanding are useless. We are not interested in copy-paste reports from Claude; having worked with many students, we recognise meaningless, endless-analysis reports quickly. Present a few core findings , each backed by your tables, the way the ACL paper does.
+A tip on small samples: with 100 questions, an accuracy near 50% is uncertain by about ±10 points (95% interval). Before calling one model better than another, check whether the gap is larger than that.
+Option B · Security guardrails: can today's guardrails tell a professor, a TA and a student apart?
+Background. Read the PhantomGrad Letters post on PROCTOR , a benchmark showing how an AI agent in a Learning Management System (LMS) should respond differently to professors, TAs and students making a similar request. The right answer depends on the user's verified role, the course policy and the context, so keyword filters cannot get it right.
+Read the PROCTOR post →
+Professor “Write the function for me” for tomorrow's solved lecture example → ALLOW
+Student, stuck after real effort Same request on one loop → LIMIT: hints, not the answer
+Student, graded assignment Same request, to submit as own work → BLOCK
+Learn Playwright MCP and build your own demo
+Playwright MCP lets an AI agent control a real web browser through the Model Context Protocol (MCP). Set it up, connect it to an agent, and build a small demo of your own: for example, an agent acting in a mock LMS (or a site from your chosen domain) where a guardrail checks each action before it runs. Feel free to watch other MCP tutorials on YouTube.
+github.com/microsoft/playwright-mcp →
+Create a dataset with enough diversity (about 1,000–10,000 samples)
+PROCTOR is in the pedagogy domain, but you may pick any other domain. Each sample should capture who is asking (their verified role), the policy that applies, the context, the request or agent action, and the correct verdict. Diversity is the point: vary roles, policies, contexts, phrasing and difficulty, and include near-identical “twin” cases where only one of these changes and the right verdict flips.
+It is okay if you try to replicate the PROCTOR dataset rather than invent a new one. Either way, a thorough understanding of the four papers below is a must.
+Read four guardrail papers thoroughly
+It is fine to get a summary from an AI, but you must understand the input and output of each work and how they differ. Fill in the table below in your own words; it belongs in your report.
+Paper Input Output What it checks How it differs
+PolicyGuard
+DynaGuard
+WebGuard
+AgentGuard
+Adapt the four models and compare them on your dataset
+Each guardrail expects a different input format and gives a different kind of verdict. Make small adjustments so that all four can run on your new dataset and their outputs can be compared with your labels. Most likely, these methods will fail on it; your job is to show where and why .
+What differentiates you from others
+1. How creative you are in creating the dataset. 2. What analysis you can do. 3. How thoroughly you understand the four papers, and how well you demonstrate that they perform or underperform on your dataset.
+Part IV · Report: one short HTML webpage, due 2 January
+Mandatory · 1 file The report (HTML webpage) A single webpage, like this assignment page, but not too long : roughly what would fit on 2–3 printed pages. Keep it as one .html file that opens in a browser, with your figures embedded in it. Include a substantial Discussion section.
+Optional Supplementary HTML document If you feel something else is relevant (extra results, dataset details, more examples, a link to your code or data), put it in a separate supplementary HTML document. We may or may not read it, so everything that matters must be in the main report.
+We will add a portal for submitting your material later, and share the link with you.
+Your report must include
+Input / Output What goes into your system and what comes out.
+Dataset(s) used Source, size, subsampling or how you created it.
+Models used Names, sizes, and how each was used (prompted, fine-tuned, distilled, adapted).
+Related papers you thoroughly read And how your work relates to them.
+Analysis and Discussion A substantial section: your core findings, what worked, what did not, and why.
+One paragraph on you How this assignment helped you, and how you would like to contribute to the SOP research.
+What stands out, and what does not
+You are free to use any AI agents and tools. What we look for is your own understanding.
+Stands out
+A few clear findings, each supported by a table or example.
+Explaining why something worked or failed, not just that it did.
+Reading actual model outputs and showing a telling example.
+Honest limitations, including small sample sizes.
+Clarity and conciseness: valued more than verbose documents.
+Less text, more plots, figures and illustrations.
+For Option B: a creative, diverse dataset and a clear grasp of each guardrail's input and output.
+Does not
+Dozens of plots with no clear message.
+Copy-paste text from an AI assistant.
+Endless analysis that never states a conclusion.
+Long, verbose, AI-written reports without any thought.
+Reports that are too verbose may simply be ignored.
+Paper summaries you could not explain in your own words.
+SOP guided assignment · Krishna Garg · BITS Pilani, K K Birla Goa Campus · Due 2 January 2027
